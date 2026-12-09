@@ -1,0 +1,22 @@
+[project]
+name = "6-graph6"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Sergio Liberman Bronfman", email = "sliberman@cenit.ai" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "langgraph>=1.3.0",
+]
+
+[project.scripts]
+6-graph6 = "_6_graph6:main"
+
+[tool.uv.build-backend]
+module-name = "_6_graph6"
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"

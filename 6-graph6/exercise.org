@@ -1,0 +1,142 @@
+#+PROPERTY: header-args:python :python .venv/bin/python :session g6
+
+#+begin_src bash
+  uv init
+  uv add langgraph
+#+end_src
+
+#+RESULTS:
+
+#+begin_src python
+"Hello"
+#+end_src
+
+#+RESULTS:
+: Hello
+
+#+begin_src python
+  from typing import TypedDict, Literal, Optional
+  from langgraph.graph import StateGraph, START, END
+  import random
+#+end_src
+
+#+RESULTS:
+: None
+
+#+begin_src python
+  class AgentState(TypedDict):
+      player_name: str
+      guesses: list[int]
+      attempts: int
+      lower_bound: int
+      upper_bound: int
+      actual: int
+      max_attempts: Optional[int]
+#+end_src
+
+#+RESULTS:
+: None
+
+#+begin_src python
+  def setup(state: AgentState) -> AgentState:
+      """Set up the game, reset the guesses and draw a number from the input bounds."""
+      state["attempts"]= 0
+      state["guesses"] = []
+      if "max_attempts" not in state:
+          state["max_attempts"] = 7
+
+      state["actual"] = random.randint(state["lower_bound"], state["upper_bound"])
+      print(f"The system has to guess {state["actual"]}")
+
+      return state
+
+  def guess(state: AgentState) -> AgentState:
+      """Draw a random number from the bounds"""
+      guess = random.randint(state["lower_bound"], state["upper_bound"])
+      print(f"TURN {state["attempts"] + 1}: the guess is {guess}")
+      state["guesses"].append(guess)
+      state["attempts"] += 1
+
+      if guess > state["actual"]:
+          print(f"{guess} > {state["actual"]}, so updating upper bound")
+          state["upper_bound"] = guess - 1
+          print(f"New bounds: [{state["lower_bound"]},{state["upper_bound"]}]")
+      elif guess < state["actual"]:
+          print(f"{guess} < {state["actual"]}, so updating lower bound")
+          state["lower_bound"] = guess + 1
+          print(f"New bounds: [{state["lower_bound"]},{state["upper_bound"]}]")
+      
+
+      return state
+
+  def hint(state: AgentState)->str:
+      """Update bounds and decide if game is over"""
+      guess = state["guesses"][-1]
+      if guess == state["actual"]:
+          print("The number has been guessed")
+          return "end"
+      elif state["attempts"] >= state["max_attempts"]:
+          print("The maximum number of attempts has been reached")
+          return "end"
+      else:
+          return "continue"
+      
+#+end_src
+
+#+RESULTS:
+: None
+
+#+begin_src python :results file
+  graph = StateGraph(AgentState)
+  graph.add_node("setup", setup)
+  graph.add_node("guess", guess)
+  graph.add_node("hint_node", lambda state: state)
+  graph.add_edge(START, "setup")
+  graph.add_edge("setup", "guess")
+  graph.add_edge("guess", "hint_node")
+  graph.add_conditional_edges(
+      "hint_node",
+      hint,
+      {
+          "end": END,
+          "continue": "guess"
+      }
+  )
+  app = graph.compile()
+  app.get_graph().draw_mermaid_png(output_file_path="image.png")
+  "image.png"
+#+end_src
+
+#+RESULTS:
+[[file:image.png]]
+
+#+begin_src python :results output
+  output = app.invoke({"player_name": "Sergio", "lower_bound": 1, "upper_bound": 20})
+#+end_src
+
+#+RESULTS:
+#+begin_example
+The system has to guess 18
+TURN 1: the guess is 19
+19 > 18, so updating upper bound
+New bounds: [1,18]
+TURN 2: the guess is 7
+7 < 18, so updating lower bound
+New bounds: [8,18]
+TURN 3: the guess is 8
+8 < 18, so updating lower bound
+New bounds: [9,18]
+TURN 4: the guess is 9
+9 < 18, so updating lower bound
+New bounds: [10,18]
+TURN 5: the guess is 12
+12 < 18, so updating lower bound
+New bounds: [13,18]
+TURN 6: the guess is 14
+14 < 18, so updating lower bound
+New bounds: [15,18]
+TURN 7: the guess is 16
+16 < 18, so updating lower bound
+New bounds: [17,18]
+The maximum number of attempts has been reached
+#+end_example
