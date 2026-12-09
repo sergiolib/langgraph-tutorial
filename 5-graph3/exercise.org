@@ -1,0 +1,78 @@
+#+PROPERTY: header-args:python :python .venv/bin/python :session s6
+
+#+begin_src python
+  from typing import TypedDict
+  from langgraph.graph import StateGraph
+#+end_src
+
+#+RESULTS:
+: None
+
+#+begin_src python
+  class AgentState(TypedDict):
+      name: str
+      age: int
+      skills: list[str]
+      final: str
+#+end_src
+
+#+RESULTS:
+: None
+
+#+begin_src python
+  def process_name(state: AgentState) -> AgentState:
+      state["final"] = f"{state["name"]}, welcome to the system!"
+      return state
+
+  def process_age(state: AgentState) -> AgentState:
+      year_or_years = "years"
+      if state["age"] == 1:
+          year_or_years = "year"
+          
+      state["final"] += f" You are {state["age"]} {year_or_years} old!"
+      return state
+
+  def process_skills(state: AgentState) -> AgentState:
+      skills_string = ""
+      if len(state["skills"]) == 1:
+          skills_string = f"a skill in {state["skills"][0]}"
+      elif len(state["skills"]) > 1:
+          skills_string = f"skills in: {", ".join(state["skills"][:-1])}, and {state["skills"][-1]}"
+          
+      state["final"] += f" You have {skills_string}"
+      return state
+#+end_src
+
+#+RESULTS:
+: None
+
+#+begin_src python
+  graph = StateGraph(AgentState)
+  graph.add_node("personalize_name_with_greeting", process_name)
+  graph.add_node("describe_user_age", process_age)
+  graph.add_node("list_user_skills", process_skills)
+  graph.set_entry_point("personalize_name_with_greeting")
+  graph.add_edge("personalize_name_with_greeting", "describe_user_age")
+  graph.add_edge("describe_user_age", "list_user_skills")
+  graph.set_finish_point("list_user_skills")
+  app = graph.compile()
+#+end_src
+
+#+RESULTS:
+: None
+
+#+begin_src python :results file
+  app.get_graph().draw_mermaid_png(output_file_path="image.png")
+  "image.png"
+#+end_src
+
+#+RESULTS:
+[[file:image.png]]
+
+#+begin_src python
+  result = app.invoke({"name": "Linda", "age": 31, "skills": ["Python", "Machine Learning", "LangGraph"]})
+  result["final"]
+#+end_src
+
+#+RESULTS:
+: Linda, welcome to the system! You are 31 years old! You have skills in: Python, Machine Learning, and LangGraph

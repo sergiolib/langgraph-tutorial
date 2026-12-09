@@ -1,0 +1,23 @@
+[project]
+name = "3-1graph"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Sergio Liberman Bronfman", email = "sliberman@cenit.ai" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "langgraph>=1.2.25",
+    "pygraphviz>=2.0.4",
+]
+
+[project.scripts]
+3-1graph = "_3_1graph:main"
+
+[tool.uv.build-backend]
+module-name = "_3_1graph"
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"

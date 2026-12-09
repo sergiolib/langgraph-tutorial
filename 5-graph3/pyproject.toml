@@ -1,0 +1,23 @@
+[project]
+name = "5-graph3"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Sergio Liberman Bronfman", email = "sliberman@cenit.ai" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "graphviz>=0.21",
+    "langgraph>=1.2.25",
+]
+
+[project.scripts]
+5-graph3 = "_5_graph3:main"
+
+[tool.uv.build-backend]
+module-name = "_5_graph3"
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"

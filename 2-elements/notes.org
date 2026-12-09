@@ -1,0 +1,64 @@
+#+NAME: Elements in langgraph
+
+* State
+Data structure that holds the current information or context of the
+whole application.
+
+* Node
+Individual functions or operations that peform specific tasks within
+the graph.
+
+Often recieve as input just the state of the program, and produce an
+output of an updated state.
+
+** Start node
+Virtual entry point in langgraph that marks where the workflow starts.
+
+** End node
+Conclusion of the graph. Indicates that the processed have completed.
+
+* Graph
+The most important element. Overarching structure. Maps how different
+nodes are connected and executed.
+
+* Edges
+Are how nodes are connected. Determine te flow of execution.
+
+** Conditional edges
+Connections between nodes that depend on functions on the current
+state. Like a traffic light.
+
+* Tools
+Specialized functions used within the nodes to perform specific tasks,
+like accessing an API.
+
+** Toolnode
+Middleman between tool and node. Special node who's purpose is to run
+a tool.
+
+* Stategraph
+Used to build and compile the graph structure. Ensures the workflow
+operates in a controlled way and that data flows correctly between
+nodes. Like a blueprint.
+
+* Runnable
+Comes from langchain. Executable component that delivers a standarized
+executable component for the AI workflow. Fundamental building block
+allowing to create a modular system.
+
+* Messages
+
+** Human message
+Input from the user.
+
+** AI message
+Responses from the model.
+
+** System message
+Used for instructions or context for the model.
+
+** Function message
+Result of a function call.
+
+** Tool message
+Result from a tool call. Similar to function but more specific.

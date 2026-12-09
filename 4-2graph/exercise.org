@@ -1,0 +1,76 @@
+#+PROPERTY: header-args:python :session s3 :python .venv/bin/python
+
+#+begin_src python
+  from typing import TypedDict, Literal
+  from langgraph.graph import StateGraph
+#+end_src
+
+#+RESULTS:
+: None
+
+#+begin_src python
+  class AgentState(TypedDict):
+      name: str
+      values: list[int]
+      operation: Literal["+", "*"]
+      result: str
+#+end_src
+
+#+RESULTS:
+: None
+
+#+begin_src python
+  def prod(x: list[int]) -> int:
+      acc = 1
+      for val in x:
+          acc *= val
+      return acc
+
+  def process_values(state: AgentState) -> AgentState:
+      value = ""
+      if state["operation"] == "+":
+          value = sum(state["values"])
+      elif state["operation"] == "*":
+          value = prod(state["values"])
+      else:
+          raise AttributeError(f"{state["operation"]} is not a supported operation")
+
+      state["result"] = f"Hi {state["name"]}, your answer is: {value}"
+      return state
+#+end_src
+
+#+RESULTS:
+: None
+
+#+begin_src python
+  graph = StateGraph(AgentState)
+  graph.add_node("process", process_values)
+
+  graph.set_entry_point("process")
+  graph.set_finish_point("process")
+  app = graph.compile()
+#+end_src
+
+#+RESULTS:
+: None
+
+#+begin_src python :results file
+  app.get_graph().draw_mermaid_png(output_file_path="image.png")
+  "image.png"
+#+end_src
+
+#+RESULTS:
+[[file:image.png]]
+
+#+begin_src python :results output
+  output = app.invoke({"name": "Jack Sparrow", "values": [1,2,3,4], "operation": "*"})
+#+end_src
+
+#+RESULTS:
+
+#+begin_src python
+  output["result"]
+#+end_src
+
+#+RESULTS:
+: Hi Jack Sparrow, your answer is: 24

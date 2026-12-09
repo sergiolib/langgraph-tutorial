@@ -1,0 +1,23 @@
+[project]
+name = "4-2graph"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Sergio Liberman Bronfman", email = "sliberman@cenit.ai" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "graphviz>=0.21",
+    "langgraph>=1.2.25",
+]
+
+[project.scripts]
+4-2graph = "_4_2graph:main"
+
+[tool.uv.build-backend]
+module-name = "_4_2graph"
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"

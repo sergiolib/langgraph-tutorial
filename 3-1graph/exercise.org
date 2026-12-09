@@ -1,0 +1,48 @@
+#+begin_src python :python .venv/bin/python :session s1
+  import typing
+
+  from langgraph.graph import StateGraph
+
+
+  class AgentState(typing.TypedDict):
+      name: str
+      message: str
+
+
+  def compliment_node(state: AgentState) -> AgentState:
+      """Simple node that adds a compliment message to the state"""
+
+      state["message"] = state["name"] + ", you're doing an amazing job learning LangGraph!"
+
+      return state
+
+
+  graph = StateGraph(AgentState)
+
+  graph.add_node("complimenter", compliment_node)
+  # Set the start node
+  graph.set_entry_point("complimenter")
+  # Set the end node
+  graph.set_finish_point("complimenter")
+
+  app = graph.compile()
+#+end_src
+
+#+RESULTS:
+: None
+
+#+begin_src python :python .venv/bin/python :session s1 :results file
+  app.get_graph().draw_mermaid_png(output_file_path="image.png")
+  "image.png"
+#+end_src
+
+#+RESULTS:
+[[file:image.png]]
+
+#+begin_src python :session s1
+  result = app.invoke({"name": "Sergio"})
+  result
+#+end_src
+
+#+RESULTS:
+: {'name': 'Sergio', 'message': "Sergio, you're doing an amazing job learning LangGraph!"}
