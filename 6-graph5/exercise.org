@@ -1,0 +1,107 @@
+#+PROPERTY: header-args:python :python .venv/bin/python :session g5
+
+#+begin_src python
+  from typing import Callable, Literal, TypedDict
+
+  from langgraph.graph import StateGraph, START, END
+
+  Operations = Literal["-", "+"]
+
+
+  class AgentState(TypedDict):
+      number1: int
+      number2: int
+      number3: int
+      number4: int
+
+      operation: Operations
+      operation2: Operations
+
+      finalNumber: int
+      finalNumber2: int
+
+
+  def get_adder(
+      number1: str, number2: str, result: str
+  ) -> Callable[[AgentState], AgentState]:
+      def fun(state: AgentState) -> AgentState:
+          f"""Add {number1} and {number2}, and store the result in {result}"""
+          state[result] = state[number1] + state[number2]
+          return state
+
+      return fun
+
+
+  def get_subtracter(
+      number1: str, number2: str, result: str
+  ) -> Callable[[AgentState], AgentState]:
+      def fun(state: AgentState) -> AgentState:
+          f"""Subtract {number2} to {number1}, and store the result in {result}"""
+          state[result] = state[number1] - state[number2]
+          return state
+
+      return fun
+
+
+  def get_condition(
+      operation_field: Literal["operation", "operation2"], layer_suffix: str
+  ) -> Callable[[AgentState], str]:
+      def fun(state: AgentState) -> str:
+          if state[operation_field] == "+":
+              return "addition_operation" + layer_suffix
+          elif state[operation_field] == "-":
+              return "subtraction_operation" + layer_suffix
+          else:
+              raise Exception
+
+      return fun
+#+end_src
+
+#+RESULTS:
+: None
+
+#+begin_src python :results file
+  graph = StateGraph(AgentState)
+  graph.add_node("add_node", get_adder("number1", "number2", "finalNumber"))
+  graph.add_node("subtract_node", get_subtracter("number1", "number2", "finalNumber"))
+  graph.add_node("add_node2", get_adder("number3", "number4", "finalNumber2"))
+  graph.add_node("subtract_node2", get_subtracter("number3", "number4", "finalNumber2"))
+  graph.add_node("router", lambda state: state)
+  graph.add_node("router2", lambda state: state)
+  graph.add_edge(START, "router")
+  graph.add_conditional_edges(
+      "router",
+      get_condition("operation", ""),
+      {
+          "addition_operation": "add_node",
+          "subtraction_operation": "subtract_node"
+      }
+  )
+  graph.add_conditional_edges(
+      "router2",
+      get_condition("operation2", "2"),
+      {
+          "addition_operation2": "add_node2",
+          "subtraction_operation2": "subtract_node2"
+      }
+  )
+  graph.add_edge("add_node", "router2")
+  graph.add_edge("subtract_node", "router2")
+  graph.add_edge("add_node2", END)
+  graph.add_edge("subtract_node2", END)
+  app = graph.compile()
+  app.get_graph().draw_mermaid_png(output_file_path="image.png")
+  "image.png"
+#+end_src
+
+#+RESULTS:
+[[file:image.png]]
+
+
+#+begin_src python
+  result = app.invoke({"number1": 10, "operation": "-", "number2": 5, "number3": 7, "operation2": "+", "number4": 2})
+  result["finalNumber"], result["finalNumber2"]
+#+end_src
+
+#+RESULTS:
+| 5 | 9 |
