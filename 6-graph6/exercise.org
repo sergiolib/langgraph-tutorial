@@ -140,3 +140,10 @@ TURN 7: the guess is 16
 New bounds: [17,18]
 The maximum number of attempts has been reached
 #+end_example
+
+#+begin_src python
+  output["guesses"], output["attempts"]
+#+end_src
+
+#+RESULTS:
+| (19 7 8 9 12 14 16) | 7 |
